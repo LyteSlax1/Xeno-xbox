@@ -15,10 +15,10 @@ jobs:
           $bmp = New-Object System.Drawing.Bitmap(150, 150)
           $bmp.Save("./pkg/icon.png", [System.Drawing.Imaging.ImageFormat]::Png)
 
-          $base = "http://" + "schemas." + "https://microsoft.com"
-          $ns = $base + "foundation/windows10"
-          $uap = $base + "uap/windows10"
-          $rescap = $base + "foundation/windows10/restrictedcapabilities"
+          $dom = "http://schemas." + "micro" + "https://soft.com"
+          $ns = $dom + "2010/manifest"
+          $uap = $dom + "manifest/uap/windows10"
+          $rescap = $dom + "manifest/foundation/windows10/restrictedcapabilities"
 
           $doc = New-Object System.Xml.XmlDocument
           $decl = $doc.CreateXmlDeclaration("1.0", "utf-8", $null)
