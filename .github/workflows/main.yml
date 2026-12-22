@@ -1,0 +1,36 @@
+name: Build MSIX
+on: [workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate Placeholder Icon
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $bmp = New-Object System.Drawing.Bitmap(150, 150)
+          $bmp.Save("./app/icon.png", [System.Drawing.Imaging.ImageFormat]::Png)
+
+      - name: Pack MSIX
+        run: |
+          $sdk = "C:\Program Files (x86)\Windows Kits\10\bin\10.0.22621.0\x64"
+          & "$sdk\MakeAppx.exe" pack /d ./app /p MyApp.msix
+
+      - name: Create Test Cert & Sign
+        run: |
+          $sdk = "C:\Program Files (x86)\Windows Kits\10\bin\10.0.22621.0\x64"
+          $cert = New-SelfSignedCertificate -Type Custom -Subject "CN=MyPublisher" -KeyUsage DigitalSignature -FriendlyName "TestCert" -CertStoreLocation "Cert:\CurrentUser\My" -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
+          $pwd = ConvertTo-SecureString -String "TempPass123" -Force -AsPlainText
+          Export-PfxCertificate -Cert $cert -FilePath cert.pfx -Password $pwd
+          Export-Certificate -Cert $cert -FilePath cert.cer
+          & "$sdk\SignTool.exe" sign /fd SHA256 /f cert.pfx /p TempPass123 MyApp.msix
+
+      - name: Upload MSIX & Public Cert
+        uses: actions/upload-artifact@v4
+        with:
+          name: msix-package
+          path: |
+            MyApp.msix
+            cert.cer
