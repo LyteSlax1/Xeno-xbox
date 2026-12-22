@@ -7,13 +7,44 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Prepare App Folder & Icon
+      - name: Prepare App Folder, Manifest & Icon
         run: |
           New-Item -ItemType Directory -Path ./pkg -Force | Out-Null
-          Get-ChildItem -Path . -Exclude ".git", ".github", "pkg" | Copy-Item -Destination ./pkg -Recurse
+          Get-ChildItem -Path . -Exclude ".git", ".github", "pkg", "AppxManifest.xml" | Copy-Item -Destination ./pkg -Recurse
           Add-Type -AssemblyName System.Drawing
           $bmp = New-Object System.Drawing.Bitmap(150, 150)
           $bmp.Save("./pkg/icon.png", [System.Drawing.Imaging.ImageFormat]::Png)
+
+          $manifest = @'
+          <?xml version="1.0" encoding="utf-8"?>
+          <Package xmlns="http://microsoft.com"
+                   xmlns:uap="http://microsoft.com"
+                   xmlns:rescap="http://microsoft.com"
+                   IgnorableNamespaces="uap rescap">
+            
+            <Properties>
+              <DisplayName>Xeno</DisplayName>
+              <PublisherDisplayName>MyPublisher</PublisherDisplayName>
+              <Logo>icon.png</Logo>
+            </Properties>
+            <Resources>
+              <Resource Language="en-us" />
+            </Resources>
+            <Dependencies>
+              <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.22621.0" />
+            </Dependencies>
+            <Capabilities>
+              <rescap:Capability Name="runFullTrust" />
+            </Capabilities>
+            <Applications>
+              <Application Id="App" Executable="Xeno.exe" EntryPoint="Windows.FullTrustApplication">
+                <uap:VisualElements DisplayName="Xeno" Description="Xeno Windows App"
+                                    BackgroundColor="transparent" Square150x150Logo="icon.png" Square44x44Logo="icon.png" />
+              </Application>
+            </Applications>
+          </Package>
+          '@
+          [System.IO.File]::WriteAllText("$PWD\pkg\AppxManifest.xml", $manifest.Trim(), (New-Object System.Text.UTF8Encoding($false)))
 
       - name: Pack & Sign MSIX
         run: |
