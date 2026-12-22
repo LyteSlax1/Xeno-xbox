@@ -7,26 +7,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Generate Placeholder Icon
+      - name: Prepare App Folder & Icon
         run: |
+          New-Item -ItemType Directory -Path ./pkg -Force | Out-Null
+          Get-ChildItem -Path . -Exclude ".git", ".github", "pkg" | Copy-Item -Destination ./pkg -Recurse
           Add-Type -AssemblyName System.Drawing
           $bmp = New-Object System.Drawing.Bitmap(150, 150)
-          $bmp.Save("icon.png", [System.Drawing.Imaging.ImageFormat]::Png)
+          $bmp.Save("./pkg/icon.png", [System.Drawing.Imaging.ImageFormat]::Png)
 
       - name: Pack & Sign MSIX
         run: |
-          $sdk = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64" | Sort-Object Name -Descending | Select-Object -First 1 -ExpandProperty FullName
-          & "$sdk\MakeAppx.exe" pack /d . /p MyApp.msix
+          $makeappx = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\MakeAppx.exe" | Select-Object -Last 1 -ExpandProperty FullName
+          $sdk = Split-Path $makeappx -Parent
+          & "$sdk\MakeAppx.exe" pack /d ./pkg /p Xeno.msix
           $cert = New-SelfSignedCertificate -Type Custom -Subject "CN=MyPublisher" -KeyUsage DigitalSignature -FriendlyName "TestCert" -CertStoreLocation "Cert:\CurrentUser\My" -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
           $pwd = ConvertTo-SecureString -String "TempPass123" -Force -AsPlainText
           Export-PfxCertificate -Cert $cert -FilePath cert.pfx -Password $pwd
           Export-Certificate -Cert $cert -FilePath cert.cer
-          & "$sdk\SignTool.exe" sign /fd SHA256 /f cert.pfx /p TempPass123 MyApp.msix
+          & "$sdk\SignTool.exe" sign /fd SHA256 /f cert.pfx /p TempPass123 Xeno.msix
 
       - name: Upload MSIX & Public Cert
         uses: actions/upload-artifact@v4
         with:
           name: msix-package
           path: |
-            MyApp.msix
+            Xeno.msix
             cert.cer
