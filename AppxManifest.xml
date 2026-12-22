@@ -6,7 +6,7 @@
   
   <Properties>
     <DisplayName>Xeno</DisplayName>
-    <PublisherDisplayName>Xeno</PublisherDisplayName>
+    <PublisherDisplayName>MyPublisher</PublisherDisplayName>
     <Logo>icon.png</Logo>
   </Properties>
   <Resources>
@@ -19,8 +19,8 @@
     <rescap:Capability Name="runFullTrust" />
   </Capabilities>
   <Applications>
-    <Application Id="App" Executable="YourApp.exe" EntryPoint="Windows.FullTrustApplication">
-      <uap:VisualElements DisplayName="YourAppName" Description="Windows Desktop App"
+    <Application Id="App" Executable="Xeno.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="Xeno" Description="Xeno Windows App"
                           BackgroundColor="transparent" Square150x150Logo="icon.png" Square44x44Logo="icon.png" />
     </Application>
   </Applications>
