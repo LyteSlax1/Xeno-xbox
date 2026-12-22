@@ -15,9 +15,9 @@ jobs:
           $bmp = New-Object System.Drawing.Bitmap(150, 150)
           $bmp.Save("./pkg/icon.png", [System.Drawing.Imaging.ImageFormat]::Png)
 
-          $ns = "http://microsoft.com"
-          $uap = "http://microsoft.com"
-          $rescap = "http://microsoft.com"
+          $ns = "https://microsoft.com"
+          $uap = "https://microsoft.com"
+          $rescap = "https://microsoft.com"
 
           $doc = New-Object System.Xml.XmlDocument
           $decl = $doc.CreateXmlDeclaration("1.0", "utf-8", $null)
@@ -70,7 +70,7 @@ jobs:
           $app.SetAttribute("Executable", "Xeno.exe")
           $app.SetAttribute("EntryPoint", "Windows.FullTrustApplication")
 
-          $vis = $doc.CreateElement("VisualElements", $uap)
+          $vis = $doc.CreateElement("uap", "VisualElements", $uap)
           $vis.SetAttribute("DisplayName", "Xeno")
           $vis.SetAttribute("Description", "Xeno Windows App")
           $vis.SetAttribute("BackgroundColor", "transparent")
