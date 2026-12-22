@@ -15,73 +15,8 @@ jobs:
           $bmp = New-Object System.Drawing.Bitmap(150, 150)
           $bmp.Save("./pkg/icon.png", [System.Drawing.Imaging.ImageFormat]::Png)
 
-          $dom = "http://schemas." + "micro" + "https://soft.com"
-          $ns = $dom + "2010/manifest"
-          $uap = $dom + "manifest/uap/windows10"
-          $rescap = $dom + "manifest/foundation/windows10/restrictedcapabilities"
-
-          $doc = New-Object System.Xml.XmlDocument
-          $decl = $doc.CreateXmlDeclaration("1.0", "utf-8", $null)
-          $doc.AppendChild($decl) | Out-Null
-
-          $pkg = $doc.CreateElement("Package", $ns)
-          $pkg.SetAttribute("xmlns:uap", $uap)
-          $pkg.SetAttribute("xmlns:rescap", $rescap)
-          $pkg.SetAttribute("IgnorableNamespaces", "uap rescap")
-          $doc.AppendChild($pkg) | Out-Null
-
-          $id = $doc.CreateElement("Identity", $ns)
-          $id.SetAttribute("Name", "MyPublisher.Xeno")
-          $id.SetAttribute("Version", "1.0.0.0")
-          $id.SetAttribute("Publisher", "CN=MyPublisher")
-          $id.SetAttribute("ProcessorArchitecture", "x64")
-          $pkg.AppendChild($id) | Out-Null
-
-          $props = $doc.CreateElement("Properties", $ns)
-          foreach ($pair in @{DisplayName="Xeno"; PublisherDisplayName="MyPublisher"; Logo="icon.png"}.GetEnumerator()) {
-            $el = $doc.CreateElement($pair.Key, $ns)
-            $el.InnerText = $pair.Value
-            $props.AppendChild($el) | Out-Null
-          }
-          $pkg.AppendChild($props) | Out-Null
-
-          $res = $doc.CreateElement("Resources", $ns)
-          $r = $doc.CreateElement("Resource", $ns)
-          $r.SetAttribute("Language", "en-us")
-          $res.AppendChild($r) | Out-Null
-          $pkg.AppendChild($res) | Out-Null
-
-          $deps = $doc.CreateElement("Dependencies", $ns)
-          $tdf = $doc.CreateElement("TargetDeviceFamily", $ns)
-          $tdf.SetAttribute("Name", "Windows.Desktop")
-          $tdf.SetAttribute("MinVersion", "10.0.17763.0")
-          $tdf.SetAttribute("MaxVersionTested", "10.0.22621.0")
-          $deps.AppendChild($tdf) | Out-Null
-          $pkg.AppendChild($deps) | Out-Null
-
-          $caps = $doc.CreateElement("Capabilities", $ns)
-          $cap = $doc.CreateElement("rescap", "Capability", $rescap)
-          $cap.SetAttribute("Name", "runFullTrust")
-          $caps.AppendChild($cap) | Out-Null
-          $pkg.AppendChild($caps) | Out-Null
-
-          $apps = $doc.CreateElement("Applications", $ns)
-          $app = $doc.CreateElement("Application", $ns)
-          $app.SetAttribute("Id", "App")
-          $app.SetAttribute("Executable", "Xeno.exe")
-          $app.SetAttribute("EntryPoint", "Windows.FullTrustApplication")
-
-          $vis = $doc.CreateElement("uap", "VisualElements", $uap)
-          $vis.SetAttribute("DisplayName", "Xeno")
-          $vis.SetAttribute("Description", "Xeno Windows App")
-          $vis.SetAttribute("BackgroundColor", "transparent")
-          $vis.SetAttribute("Square150x150Logo", "icon.png")
-          $vis.SetAttribute("Square44x44Logo", "icon.png")
-          $app.AppendChild($vis) | Out-Null
-          $apps.AppendChild($app) | Out-Null
-          $pkg.AppendChild($apps) | Out-Null
-
-          $doc.Save("$PWD\pkg\AppxManifest.xml")
+          $b64 = "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPFBhY2thZ2UgeG1sbnM9Imh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vYXBweC9tYW5pZmVzdC9mb3VuZGF0aW9uL3dpbmRvd3MxMCIKICAgICAgICAgeG1sbnM6dWFwPSJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL2FwcHgvbWFuaWZlc3QvdWFwL3dpbmRvd3MxMCIKCSAgICAgICAgIHhtbG5zOnJlc2NhcD0iaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS9hcHB4L21hbmlmZXN0L2ZvdW5kYXRpb24vd2luZG93czEwL3Jlc3RyaWN0ZWRjYXBhYmlsaXRpZXMiCiAgICAgICAgIElnbm9yYWJsZU5hbWVzcGFjZXM9InVhcCByZXNjYXAiPgogIDxJZGVudGl0eSBOYW1lPSJNeVB1Ymxpc2hlci5YZW5vIiBWZXJzaW9uPSIxLjAuMC4wIiBQdWJsaXNoZXI9IkNOPU15UHVibGlzaGVyIiBQcm9jZXNzb3JBcmNoaXRlY3R1cmU9Ing2NCIgLz4KICA8UHJvcGVydGllcz4KICAgIDxEaXNwbGF5TmFtZT5YZW5vPC9EaXNwbGF5TmFtZT4KICAgIDxQdWJsaXNoZXJEaXNwbGF5TmFtZT5NeVB1Ymxpc2hlcjwvUHVibGlzaGVyRGlzcGxheU5hbWU+CiAgICA8TG9nbz5pY29uLnBuZzwvTG9nbz4KICA8L1Byb3BlcnRpZXM+CiAgPFJlc291cmNlcz4KICAgIDxSZXNvdXJjZSBMYW5ndWFnZT0iZW4tdXMiIC8+CiAgPC9SZXNvdXJjZXM+CiAgPERlcGVuZGVuY2llcz4KICAgIDxUYXJnZXREZXZpY2VGYW1pbHkgTmFtZT0iV2luZG93cy5EZXNrdG9wIiBNaW5WZXJzaW9uPSIxMC4wLjE3NzYzLjAiIE1heFZlcnNpb25UZXN0ZWQ9IjEwLjAuMjI2MjEuMCIgLz4KICA8L0RlcGVuZGVuY2llcz4KICA8Q2FwYWJpbGl0aWVzPgogICAgPHJlc2NhcDpDYXBhYmlsaXR5IE5hbWU9InJ1bkZ1bGxUcnVzdCIgLz4KICA8L0NhcGFiaWxpdGllcz4KICA8QXBwbGljYXRpb25zPgogICAgPEFwcGxpY2F0aW9uIElkPSJBcHAiIEV4ZWN1dGFibGU9Ilhlbm8uZXhlIiBFbnRyeVBvaW50PSJXaW5kb3dzLkZ1bGxUcnVzdEFwcGxpY2F0aW9uIj4KICAgICAgPHVhcDpWaXN1YWxFbGVtZW50cyBEaXNwbGF5TmFtZT0iWGVubyIgRGVzY3JpcHRpb249Ilhlbm8gV2luZG93cyBBcHAiCiAgICAgICAgICAgICAgICAgICAgICAgICAgQmFja2dyb3VuZENvbG9yPSJ0cmFuc3BhcmVudCIgU3F1YXJlMTUweDE1MExvZ289Imljb24ucG5nIiBTcXVhcmU0NHg0NExvZ289Imljb24ucG5nIiAvPgogICAgPC9BcHBsaWNhdGlvbj4KICA8L0FwcGxpY2F0aW9ucz4KPC9QYWNrYWdlPg=="
+          [System.IO.File]::WriteAllBytes("$PWD\pkg\AppxManifest.xml", [System.Convert]::FromBase64String($b64))
 
       - name: Pack & Sign MSIX
         run: |
